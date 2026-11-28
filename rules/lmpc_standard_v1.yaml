@@ -1,0 +1,115 @@
+rule_set:
+  code: LMPC_PACKAGED_COMMODITIES_2011
+  name: Legal Metrology (Packaged Commodities) Rules, 2011
+  description: Core statutory declarations for pre-packaged commodities in India.
+  categories:
+    - FOOD_BEVERAGE_PACKAGED
+    - COSMETICS
+    - ELECTRONICS
+    - GENERAL_PREPACKAGED
+
+version: "2.0.0"
+effective_from: "2024-01-01"
+effective_to: null
+
+rules:
+  - rule_code: LMPC_MRP_PRESENCE
+    field_name: mrp
+    primitive: PRESENCE
+    severity: CRITICAL
+    description: Maximum Retail Price (inclusive of all taxes) must be declared.
+    constraint:
+      required: true
+
+  - rule_code: LMPC_MRP_FORMAT
+    field_name: mrp
+    primitive: RANGE
+    severity: CRITICAL
+    description: MRP must be a positive numeric value in INR.
+    constraint:
+      min: 0.01
+      max: 10000000.0
+      currency: INR
+
+  - rule_code: LMPC_MRP_OVERSTICKERING
+    field_name: mrp
+    primitive: VISUAL_OVERLAY
+    severity: CRITICAL
+    description: Over-stickering a higher MRP over primary printed MRP is illegal.
+    constraint:
+      forbid_higher_sticker: true
+
+  - rule_code: LMPC_NET_QTY_PRESENCE
+    field_name: net_quantity
+    primitive: PRESENCE
+    severity: CRITICAL
+    description: Net quantity in standard SI weight, measure, or number must be declared.
+    constraint:
+      required: true
+      allowed_units: ["g", "kg", "ml", "l", "N", "units"]
+
+  - rule_code: LMPC_NET_QTY_POSITIVE
+    field_name: net_quantity
+    primitive: RANGE
+    severity: CRITICAL
+    description: Net quantity must be strictly positive.
+    constraint:
+      min: 0.001
+      max: 1000000.0
+
+  - rule_code: LMPC_MANUFACTURER_PRESENCE
+    field_name: manufacturer
+    primitive: PRESENCE
+    severity: CRITICAL
+    description: Name and address of manufacturer/packer/importer must be declared.
+    constraint:
+      required: true
+
+  - rule_code: LMPC_MFG_DATE_PRESENCE
+    field_name: manufacture_date
+    primitive: PRESENCE
+    severity: MAJOR
+    description: Month and year of manufacture/packing/import must be declared.
+    constraint:
+      required: true
+
+  - rule_code: LMPC_MFG_DATE_ISO
+    field_name: manufacture_date
+    primitive: REGEX
+    severity: MAJOR
+    description: Normalized manufacture date must conform to ISO 8601 (YYYY-MM-DD) and not be in the future.
+    constraint:
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+      forbid_future: true
+
+  - rule_code: LMPC_CONSUMER_CARE_PRESENCE
+    field_name: consumer_care
+    primitive: PRESENCE
+    severity: MAJOR
+    description: Consumer care contact details must be declared.
+    constraint:
+      required: true
+
+  - rule_code: LMPC_GENERIC_NAME_PRESENCE
+    field_name: generic_name
+    primitive: PRESENCE
+    severity: MAJOR
+    description: Common or generic name of the commodity must be declared.
+    constraint:
+      required: true
+
+  - rule_code: LMPC_FONT_HEIGHT_PDP
+    field_name: font_height_mm
+    primitive: FONT_RATIO
+    severity: CRITICAL
+    description: Statutory declaration font height must meet PDP area thresholds with 2% tolerance.
+    constraint:
+      tolerance_factor: 0.98
+      boundary_warning_pct: 0.05
+      tiers:
+        - max_pdp_cm2: 50.0
+          min_height_mm: 1.5
+        - max_pdp_cm2: 100.0
+          min_height_mm: 2.0
+        - max_pdp_cm2: null
+          min_height_mm: 3.0
